@@ -23,21 +23,6 @@ pub struct Crate {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Code {
-    def_id: DefId,
-    code: String,
-}
-
-impl From<(DefId, String)> for Code {
-    fn from(value: (DefId, String)) -> Self {
-        Self {
-            def_id: value.0,
-            code: value.1,
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ResolutionMapping {
     hir_id: HirId,
     def_kind: DefKind,

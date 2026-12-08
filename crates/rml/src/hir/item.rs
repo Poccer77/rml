@@ -211,7 +211,7 @@ pub struct Impl {
     pub generics: Generics,
     pub of_trait: Option<TraitRef>,
     pub self_ty: HirTy,
-    pub items: Vec<ImplItemRef>,
+    pub items: Vec<ImplItem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -222,12 +222,26 @@ pub enum ImplPolarity {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct ImplItemRef {
-    pub id: ImplItemId,
+pub struct ImplItem {
     pub ident: Ident,
-    pub kind: AssocItemKind,
+    pub owner_id: OwnerId,
+    pub generics: Generics,
+    pub kind: ImplItemKind,
     pub span: Span,
     pub trait_item_def_id: Option<DefId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "serde_tag")]
+pub enum ImplItemKind {
+    Const,
+    Fn { 
+        sig: FnSig, 
+        body: Body
+    },
+    Type { 
+        ty: HirTy
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

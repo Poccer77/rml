@@ -515,14 +515,31 @@ impl<'hir> FromHir<'hir, &'hir hir::WhereEqPredicate<'hir>> for WhereEqPredicate
     }
 }
 
-impl<'hir> FromHir<'hir, &'hir hir::ImplItemRef> for ImplItemRef {
-    fn from_hir(value: &'hir hir::ImplItemRef, _: TyCtxt<'hir>) -> Self {
-        ImplItemRef {
-            id: value.id.into(),
-            ident: value.ident.into(),
-            kind: value.kind.into(),
+impl<'hir> FromHir<'hir, &'hir hir::ImplItemRef> for ImplItem {
+    fn from_hir(value: &'hir hir::ImplItemRef, tcx: TyCtxt<'hir>) -> Self {
+        let impl_item = tcx.hir_impl_item(value.id);
+        ImplItem {
+            ident: impl_item.ident.into(),
+            owner_id: impl_item.owner_id.into(),
+            generics: impl_item.generics.hir_into(tcx),
+            kind: (&impl_item.kind).hir_into(tcx),
             span: value.span.into(),
             trait_item_def_id: value.trait_item_def_id.map(|d| (&d).into()),
+        }
+    }
+}
+
+impl<'hir> FromHir<'hir, &'hir hir::ImplItemKind<'hir>> for ImplItemKind {
+    fn from_hir(value: &'hir hir::ImplItemKind<'hir>, tcx: TyCtxt<'hir>) -> Self {
+        match value {
+            hir::ImplItemKind::Const( ty, cir) => Self::Const,
+            hir::ImplItemKind::Fn( sig, body_id) => Self::Fn {
+                sig: sig.hir_into(tcx),
+                body: tcx.hir_body(*body_id).hir_into(tcx),
+            },
+            hir::ImplItemKind::Type( ty ) => Self::Type {
+                ty: (*ty).hir_into(tcx),
+            },
         }
     }
 }
